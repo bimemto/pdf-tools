@@ -1,0 +1,33 @@
+services:
+  app:
+    build: .
+    image: paperkit
+    ports: ["127.0.0.1:${APP_PORT:-3456}:3000"]
+    environment:
+      SITE_URL: ${SITE_URL:-http://localhost:${APP_PORT:-3456}}
+      THOTHAN_API_KEY: ${THOTHAN_API_KEY:-}
+      THOTHAN_AGENT_ID: ${THOTHAN_AGENT_ID:-}
+      THOTHAN_BASE_URL: ${THOTHAN_BASE_URL:-}
+      TRUST_PROXY: ${TRUST_PROXY:-}
+      SOURCE_URL: ${SOURCE_URL:-https://github.com/bimemto/pdf-tools}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-tomorrowrabbit7@gmail.com}
+      JOBS_PER_10_MIN: ${JOBS_PER_10_MIN:-}
+      AI_PER_DAY: ${AI_PER_DAY:-}
+      AI_PER_IP_DAY: ${AI_PER_IP_DAY:-}
+      MAX_UPLOADS: ${MAX_UPLOADS:-}
+    init: true
+    mem_limit: ${APP_MEMORY:-4g}
+    restart: unless-stopped
+
+  # Public HTTPS: docker compose --profile public up -d. Caddy gets a certificate for DOMAIN automatically.
+  proxy:
+    image: caddy:2
+    profiles: [public]
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:-}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    restart: unless-stopped
+
+volumes:
+  caddy:
